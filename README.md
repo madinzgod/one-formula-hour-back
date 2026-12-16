@@ -9,7 +9,7 @@ month-end report (total, count, average, median, share, grand total)
 from raw rows, merging messy labels and dropping blank/text rows,
 with a tiny example table, a when-to-use line, and an error
 checklist. `main.py` writes the entry to `/output/entry.txt` inside
-the 1-1000 character gate (991 characters).
+the 1-1000 character gate (997 characters).
 
 Bounty: https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684
 

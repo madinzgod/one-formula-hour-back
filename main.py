@@ -1,20 +1,19 @@
 import os
 
 ENTRY = """MONTH-END REPORT, ONE FORMULA (Excel 365 / Sheets)
-Paste in E2. Reads B2:C (Category | Amount); spills sorted,
+Paste E2. Reads B2:C (Category | Amount); spills sorted,
 self-updating report:
-=LET(r,FILTER(B2:C,(B2:B<>"")*ISNUMBER(C2:C)),c,MAP(INDEX(r,,1),LAMBDA(x,PROPER(TRIM(x)))),a,INDEX(r,,2),u,SORT(UNIQUE(c)),t,MAP(u,LAMBDA(x,SUMIF(c,x,a))),k,MAP(u,LAMBDA(x,COUNTIF(c,x))),d,MAP(u,LAMBDA(x,MEDIAN(FILTER(a,c=x)))),VSTACK({"Category","Total","Count","Avg","Median","Share"},HSTACK(u,t,k,t/k,d,t/SUM(t)),HSTACK("TOTAL",SUM(t),SUM(k),SUM(t)/SUM(k),MEDIAN(a),1)))
-Merges " food "/"FOOD", drops blank categories/text amounts,
-adds Count, Avg, Median, Share, TOTAL. When: expenses, sales.
-Rows in   Spilled from E2
- food 12  Category Total Count Avg Median Share
-Travel 80 Books 30 2 15 15 0.20
-FOOD 30   Food 42 2 21 21 0.28
-Books 20  Travel 80 1 80 80 0.53
-books 10  TOTAL 152 5 30.4 20 1
-Errors: #SPILL!/#REF! clear right of/below E2. #CALC!/
-#N/A: no valid row. Share 0.28 = format as percent.
-Whole columns, no row limit: keep notes out of B:C.
+=LET(r,FILTER(B2:C,(B2:B<>"")*ISNUMBER(C2:C)),c,MAP(INDEX(r,,1),LAMBDA(x,PROPER(TRIM(x)))),a,INDEX(r,,2),u,SORT(UNIQUE(c)),t,MAP(u,LAMBDA(x,SUMIF(c,x,a))),k,MAP(u,LAMBDA(x,COUNTIF(c,x))),d,MAP(u,LAMBDA(x,MEDIAN(FILTER(a,c=x)))),m,MAP(u,LAMBDA(x,MAX(FILTER(a,c=x)))),VSTACK({"Category","Total","Count","Avg","Median","Max","Share"},HSTACK(u,t,k,t/k,d,m,t/SUM(t)),HSTACK("TOTAL",SUM(t),SUM(k),SUM(t)/SUM(k),MEDIAN(a),MAX(a),1)))
+Merges " food "/"FOOD", drops blanks/text, adds Count, Avg,
+Median, Max, Share, TOTAL. When: expenses, sales, stock.
+In        Spilled from E2
+ food 12  Category Total Count Avg Median Max Share
+Travel 80 Books 30 2 15 15 20 0.20
+FOOD 30   Food 42 2 21 21 30 0.28
+Books 20  Travel 80 1 80 80 80 0.53
+books 10  TOTAL 152 5 30.4 20 80 1
+Errors: #SPILL! clear right/below E2. #CALC!: no valid
+row. Share 0.28 = format %. Keep notes out of B:C.
 """
 
 
