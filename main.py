@@ -1,28 +1,20 @@
 import os
 
-ENTRY = """MONTH-END TOTALS WITHOUT A PIVOT (Google Sheets)
-
-Paste in E2. Reads A2:C1001 (Date | Category | Amount), spills each
-category once, sorted, with its total; new rows update it:
-
-=LET(d,FILTER(A2:C1001,A2:A1001<>""),c,INDEX(d,,2),u,SORT(UNIQUE(c)),HSTACK(u,MAP(u,LAMBDA(x,SUMIF(c,x,INDEX(d,,3))))))
-
-When to use: month-end expenses, sales by rep, stock by warehouse --
-anywhere you rebuild category totals by hand every week.
-
-Example input            Result spilled from E2
-Date       Cat    Amt    Cat    Total
-2026-12-01 Food   12     Food   42
-2026-12-02 Travel 80     Travel 80
-2026-12-09 Food   30
-
-Error checklist:
-- #REF!: something blocks the spill area right/below E2; clear it.
-- Category splits in two: trailing spaces, "Food" vs "food" -- clean
-  column B; UNIQUE treats them as different labels.
-- Total too low: text amounts are skipped by SUMIF; reformat column C
-  as numbers. A blank date drops its row via FILTER.
-- Past row 1001 is ignored; widen all three ranges together.
+ENTRY = """MONTH-END REPORT, ONE FORMULA (Excel 365 / Sheets)
+Paste in E2. Reads B2:C (Category | Amount); spills sorted,
+self-updating report:
+=LET(r,FILTER(B2:C,(B2:B<>"")*ISNUMBER(C2:C)),c,MAP(INDEX(r,,1),LAMBDA(x,PROPER(TRIM(x)))),a,INDEX(r,,2),u,SORT(UNIQUE(c)),t,MAP(u,LAMBDA(x,SUMIF(c,x,a))),k,MAP(u,LAMBDA(x,COUNTIF(c,x))),d,MAP(u,LAMBDA(x,MEDIAN(FILTER(a,c=x)))),VSTACK({"Category","Total","Count","Avg","Median","Share"},HSTACK(u,t,k,t/k,d,t/SUM(t)),HSTACK("TOTAL",SUM(t),SUM(k),SUM(t)/SUM(k),MEDIAN(a),1)))
+Merges " food "/"FOOD", drops blank categories/text amounts,
+adds Count, Avg, Median, Share, TOTAL. When: expenses, sales.
+Rows in   Spilled from E2
+ food 12  Category Total Count Avg Median Share
+Travel 80 Books 30 2 15 15 0.20
+FOOD 30   Food 42 2 21 21 0.28
+Books 20  Travel 80 1 80 80 0.53
+books 10  TOTAL 152 5 30.4 20 1
+Errors: #SPILL!/#REF! clear right of/below E2. #CALC!/
+#N/A: no valid row. Share 0.28 = format as percent.
+Whole columns, no row limit: keep notes out of B:C.
 """
 
 
